@@ -1,7 +1,8 @@
 // Starts a new illustrated deck in one go: the deck, its own designs file (a starter drawing in the house style), an
 // options deck with four cover slots, and a brief to fill in first. Nothing is overwritten; everything it writes is
 // ignored by git (decks/ and designs/local-*).
-// Usage: npm run new -- <name> [--title "Deck title"] [--world "a harbour"]
+// Usage: npm run new -- <name> [--title "Deck title"] [--world "a harbour"] [--palette microsoft|jade-amber|<file>]
+//        [--motion still|subtle|lively] [--lang en|de|...]
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -18,6 +19,13 @@ if (!name || !/^[a-z0-9][a-z0-9-]*$/.test(name)) {
 }
 const title = opt('title') ?? 'The claim of the talk';
 const world = opt('world') ?? 'your world (pick one from the topic: see docs/illustrating.md)';
+const palette = opt('palette') ?? 'microsoft';
+const motion = opt('motion') ?? 'still';
+const lang = opt('lang') ?? 'en';
+if (!['still', 'subtle', 'lively'].includes(motion)) {
+	console.error('--motion is still, subtle or lively');
+	process.exit(1);
+}
 const prefix = name.split('-').map(w => w[0]).join('').slice(0, 3) + '-';
 const files = {
 	[`decks/${name}-brief.md`]: `# Brief: ${title}
@@ -25,8 +33,14 @@ const files = {
 Fill this in before drawing anything (the ms-deck skill does it with you). Keep it short.
 
 - **Takeaway:** what the audience should think or do afterwards.
-- **Audience and setting:** who, live or read alone, minutes.
+- **Audience and setting:** who, live or read alone, minutes, questions afterwards.
+- **Backup section:** none, or how many slides per part, plus the basics (index from question to slide, glossary,
+  limits, demo, sources). See the defence shape in docs/deck-shapes.md.
 - **Level:** illustrations.
+- **Look:** palette \`${palette}\` (docs/tokens.md, "Your own palette"). Which pages are full colour:
+- **Motion:** ${motion} (still = PDF only; subtle or lively = also the animated HTML from \`npm run present\`).
+  Which slides animate, and what moves:
+- **Language:** ${lang} (slides), ${lang} (speaker notes)
 - **What must not appear:** (add the words to ~/.config/ms-deck-studio/denylist.txt)
 - **World:** ${world}
 - **Recurring object:** the one thing that comes back on most slides (a container is a test, a tape is a video).
@@ -92,6 +106,9 @@ export default {
 	title: '${title.replace(/'/g, "\\'")}',
 	file: '${name}',
 	ref: '${title.replace(/'/g, "\\'")}  \\u00b7  ${new Date().toLocaleString('en-GB', { month: 'short', year: 'numeric' })}',
+	palette: '${palette}',
+	motion: '${motion}',
+	lang: '${lang}',
 	wordBudget: 15,
 	slides: [
 		cover,
@@ -134,5 +151,5 @@ for (const [rel, text] of Object.entries(files)) {
 	console.log(`  created  ${rel}`);
 	wrote++;
 }
-console.log(`\nNext:\n  1. Fill in decks/${name}-brief.md (or ask your agent to, with the ms-deck skill).\n  2. Draw in designs/local-${name}.mjs; prefix every design '${prefix}'.\n  3. node src/build.mjs --deck ${name}   then   npm run review -- --deck ${name}`);
+console.log(`\nNext:\n  1. Fill in decks/${name}-brief.md (or ask your agent to, with the ms-deck skill).\n  2. Draw in designs/local-${name}.mjs; prefix every design '${prefix}'.\n  3. node src/build.mjs --deck ${name}   then   npm run review -- --deck ${name}${motion === 'still' ? '' : `\n  4. npm run present -- --deck ${name}   (the animated HTML)`}`);
 process.exit(wrote || Object.keys(files).every(f => fs.existsSync(path.join(ROOT, f))) ? 0 : 1);

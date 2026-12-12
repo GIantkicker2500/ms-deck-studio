@@ -1,6 +1,6 @@
 ---
 name: ms-deck
-description: Plan a Microsoft-style slide deck with the user, then build it as a checked 16:9 PDF with speaker notes using ms-deck-studio - a demo talk, a long talk, a study report, a results page or a review. Use when asked to make slides, a deck, a talk or a presentation in the Microsoft look.
+description: Plan a slide deck with the user (goal, length and backup section, level, palette, motion, language), then build it with ms-deck-studio as a checked 16:9 PDF with speaker notes and, if wanted, an animated HTML player - a demo talk, a long talk, a study report, a results page, a review or a defence with Q&A. Use when asked to make slides, a deck, a talk or a presentation in the Microsoft look or in the user's own colours.
 ---
 
 # Microsoft deck
@@ -10,25 +10,38 @@ a claim in every title, a picture that carries it, a source under every number, 
 The repo has the details: [docs/principles.md](../../../docs/principles.md), [docs/layouts.md](../../../docs/layouts.md),
 [docs/deck-shapes.md](../../../docs/deck-shapes.md). Read them before writing slides; this file only says how to work.
 
-## 1. Ask four things, decide the rest
+## 1. Ask eight things, decide the rest
 
-Read the request, the workspace and anything the user points to first. Then ask **four questions in one form**
-(question forms when the host has them), each with concrete options and a recommendation:
+Read the request, the workspace and anything the user points to first (earlier decks, screenshots, brand colours).
+Then ask **eight questions in one form** (question forms when the host has them), each with concrete options and a
+recommendation. Skip a question only when the user already answered it; say which answer you took from where.
 
 1. **Goal and audience:** what should they think or do afterwards, and what do they already know?
-2. **Level of craft** (recommend one): **simple** (cards and big numbers), **graphs** (charts and diagrams) or
+2. **Setting and length:** minutes for the talk, live or read alone, questions afterwards? Is there a **backup
+   section** (an appendix for questions), and how many backup slides per part? Recommend a backup section whenever
+   there is a Q&A, with an index page from question to slide (see the defence shape in docs/deck-shapes.md).
+3. **Level of craft** (recommend one): **simple** (cards and big numbers), **graphs** (charts and diagrams) or
    **illustrations** (drawn objects). Show the guide's levels page.
-3. **What must not appear:** unreleased work, code names, customers, internal numbers. Offer to add them to the
+4. **Look:** the Microsoft palette (the default), **their own palette** or **a mix**. Their own colours can come as hex
+   codes, a screenshot or an earlier deck: sample the colours from it (read the pixels, don't guess) and show them
+   back as hex. A mix keeps the layouts and the meaning colours (green good, red bad, orange attention) and takes their
+   ink, accent, full-colour pages and fonts. Ask which pages are full colour (cover and dividers only, or every slide).
+   Write it as a palette (docs/tokens.md, "Your own palette") and name it on the deck with `palette`.
+5. **Motion:** **still** (PDF only, plays in any viewer), **subtle** (the animated HTML player: fades, items that rise
+   in, bars that grow, numbers that count) or **lively** (the same, plus staggered entrances). The PDF is always built
+   as the fallback. Recommend subtle for a live talk, still for a deck that is sent and read.
+6. **Language** of the slides and of the speaker notes (they can differ).
+7. **What must not appear:** unreleased work, code names, customers, internal numbers. Offer to add them to the
    denylist (`~/.config/ms-deck-studio/denylist.txt`).
-4. **Checkers at the end?** (recommend yes): after the build, subagents check every number and claim against the
+8. **Checkers at the end?** (recommend yes): after the build, subagents check every number and claim against the
    sources, every page at full size, and that this skill was followed; you fix what they find and check again.
 
 Decide everything else yourself and write it into the brief as **assumptions** the user can correct: the shape
-(update, demo talk, long talk, study report, results page, decision review), setting and minutes, the story order,
-which slides build click by click, and Core/Optional/Cut first for long talks.
+(update, demo talk, long talk, study report, results page, decision review, defence), the story order,
+which slides build click by click, which slides animate and how, and Core/Optional/Cut first for long talks.
 Ask a follow-up only for facts only the user knows (a number with no source, a quote, a screenshot).
-**If you can't ask** (you are a subagent, or the user is away), decide all four as well (checkers: yes) and mark
-them assumed.
+**If you can't ask** (you are a subagent, or the user is away), decide all eight as well (look: Microsoft, motion:
+still, checkers: yes) and mark them assumed.
 
 ## The house style (what people pick)
 
@@ -64,21 +77,25 @@ Every slide must pass the **stranger test**: someone new can describe it in one 
 
 ## 2. Agree on a brief
 
-Write the brief: the takeaway, audience and setting, the shape, and **per slide its claim title, layout and what it
-shows** (and its clicks). For an illustrated deck, name the **world** and the **recurring object**, then one line per
+Write the brief: the takeaway, audience and setting, the shape, the palette, the motion level and the language, and
+**per slide its claim title, layout and what it shows** (its clicks, and what moves when it animates). For an illustrated deck, name the **world** and the **recurring object**, then one line per
 slide: the drawing and what the numbers become (see the table in docs/illustrating.md). In plan mode the plan is the brief. Build nothing until the user approves it.
 
 ## 3. Build
 
-- Work in a clone of ms-deck-studio (`npm ci`). Start with `npm run new -- <name> --title "…" --world "…"`: it
-  creates the deck, its designs file, the options deck and a brief to fill in (all git-ignored). Slides are plain data; never hand-edit the HTML or PDF.
+- Work in a clone of ms-deck-studio (`npm ci`). Start with `npm run new -- <name> --title "…" --world "…"` (add
+  `--palette <name>`, `--motion subtle`, `--lang de` as agreed): it creates the deck, its designs file, the options deck
+  and a brief to fill in (all git-ignored). A deck that isn't illustrated can skip the designs and options files. Slides are plain data; never hand-edit the HTML or PDF.
 - Pick layouts from the agreed level (`docs/layouts.md`): cards and big numbers for simple, charts and diagrams for
   graphs. For illustrations, **draw new designs for this deck** (see the house style above); built-in layouts are
   fine for the simple slides in between. A deck may borrow from a lower level, never fake a higher one. A different
   picture on every slide.
 - Microsoft rules, always:
-  - Colour means the same thing everywhere: blue primary, green good, red bad, orange attention, purple the AI, grey
-    context, and never colour alone.
+  - Colour means the same thing everywhere: blue primary (the palette's accent), green good, red bad, orange
+    attention, purple the AI, grey context, and never colour alone. A custom palette changes the accent, ink, fonts and
+    full-colour pages, never what a colour means.
+  - Motion explains, it doesn't decorate: an item appears when you talk about it, a bar grows to show a size, a number
+    counts to show a change. Under 0.6 s, no loops, nothing moves while people read it. Backup slides only fade.
   - Titles are claims of 8 words or fewer, in sentence case. Eyebrows are 2–4 words.
   - At most 25 words on a slide besides the title (aim for ~15; `wordBudget: 15` on the deck enforces it, except on
     stories and conversations, which are read aloud). The rest goes in `notes`, and every slide has notes.
@@ -111,12 +128,16 @@ slide: the drawing and what the numbers become (see the table in docs/illustrati
   nothing floats, parts stay inside their object, light starts at its source, no crossing lines, no empty corners.
   Read only the titles in order: they must tell the story.
   Write each defect as `slide · problem → fix`. Clipped text, wrong facts and missing sources block delivery.
-- **If the user wanted checkers** (question 4), start three subagents in parallel with the prompts in
+- **If the user wanted checkers** (question 8), start three subagents in parallel with the prompts in
   [checkers/](checkers/) (`facts.md`, `pages.md`, `skill.md`), each with the brief, the deck files, the sources and
   the PNG paths (run `npm run review -- --deck <name>` first for zoomed review sheets): **facts** (every number, name and claim against the sources), **pages** (every
   PNG at full size against the detail bar: clipped, floating, overlapping, crossing lines, empty corners, unclear
   pictures) and **the skill** (its own world and new drawings, no reused gallery or house designs, brief and
   assumptions written). Fix what they find, rebuild, and ask them to confirm, until nothing is left. If a subagent has
   no tools, do that check yourself. List what they found and what you fixed when you deliver.
-- Deliver `out/<name>.pdf`, the notes (`out/<name>-notes.md`), the contact sheet and, if useful, the handout
-  (`npm run handout -- --deck <name>`) or a PowerPoint file (`npm run pptx -- --deck <name>`). Say what differs from the brief and why.
+- If the deck animates (question 5), run `npm run present -- --deck <name>` and then
+  `npm run test:present -- --deck <name>`: it plays every click in Chromium and checks that each one comes to rest
+  exactly on its PDF page. Open the HTML once yourself and step through the animated slides.
+- Deliver `out/<name>.pdf`, the animated `out/<name>.html` if the deck animates, the notes (`out/<name>-notes.md`), the
+  contact sheet and, if useful, the handout (`npm run handout -- --deck <name>`) or a PowerPoint file
+  (`npm run pptx -- --deck <name>`). Say what differs from the brief and why.
