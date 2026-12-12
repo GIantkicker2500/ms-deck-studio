@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
-import { LAYOUTS as BASE_LAYOUTS, ROOT, esc, fmt, plain, pill, ic, qrSvg, slideName } from './layouts.mjs';
+import { LAYOUTS as BASE_LAYOUTS, ROOT, esc, fmt, plain, pill, ic, qrSvg, slideName, setBrand } from './layouts.mjs';
+import { loadPalette, resolvedTokens } from './palettes.mjs';
 import { DIAGRAMS, logo } from './diagrams.mjs';
 import { EXTRAS } from './extras.mjs';
 import { CARDS } from './cards.mjs';
@@ -32,6 +33,12 @@ const BARE = new Set(['title', 'end', 'close', 'cover-branches']);
 
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, all) => a.startsWith('--') ? [a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true] : null).filter(Boolean));
 const deck = await getDeck(args.deck ?? 'guide');
+// The deck's colours and fonts (theme/palettes/, default Microsoft) and the word on its covers.
+const PALETTE = await loadPalette(deck.palette);
+const TOKENS = resolvedTokens(PALETTE);
+if ('brand' in deck) {
+	setBrand(deck.brand);
+}
 // A deck can draw every section divider with one design plugin (deck.divider, e.g. 'divider-signpost'): the slides keep
 // layout: 'section', so the time estimate and the checks still treat them as dividers.
 const DIVIDER = deck.divider && PLUGINS.designs[deck.divider] ? deck.divider : null;
@@ -524,25 +531,51 @@ function contrast(a, b) {
 	return (x + 0.05) / (y + 0.05);
 }
 function contrastReport() {
-	const C = { ink: '#1b1b1f', body: '#5f6168', muted: '#72767e', blue: '#0078d4', green: '#107c10', red: '#d13438', orange: '#d83b01', purple: '#8661c5' };
-	const tints = { blue: '#eef4fd', green: '#eef7ea', red: '#fbeeed', orange: '#fcf1ec', purple: '#f3effa' };
+	const T = TOKENS;
+	const C = { ink: T['--ink'], body: T['--body'], muted: T['--muted'], blue: T['--blue'], green: T['--green'], red: T['--red'], orange: T['--orange'], purple: T['--purple'] };
+	const tints = { blue: T['--blue-tint'], green: T['--green-tint'], red: T['--red-tint'], orange: T['--orange-tint'], purple: T['--purple-tint'] };
 	const lines = [];
+	if (PALETTE.name !== 'microsoft') {
+		lines.push(`palette: ${PALETTE.name}`);
+	}
 	for (const [name, hex] of Object.entries(C)) {
 		const r = contrast(hex, '#ffffff');
 		const onTint = tints[name] ? `, on its tint ${contrast(hex, tints[name]).toFixed(2)}` : '';
 		lines.push(`${name.padEnd(7)} ${hex} on white ${r.toFixed(2)}${r >= 4.5 ? ' (AA)' : r >= 3 ? ' (AA large text only)' : ' (FAILS)'}${onTint}`);
 	}
 	// Full-colour backgrounds (bg: 'dark' | 'blue').
-	const DARK = '#1b1b1f';
-	const onDark = { white: '#ffffff', grey: '#a9adb6', blue: '#6cb8f6', green: '#7bd389', red: '#f1707b', orange: '#f7a35c', purple: '#b9a1e8' };
+	const DARK = T['--page-dark'];
+	const onDark = { white: T['--on-dark'], grey: T['--on-dark-muted'], blue: T['--on-dark-accent'], green: T['--on-dark-green'], red: T['--on-dark-red'], orange: T['--on-dark-orange'], purple: T['--on-dark-purple'] };
 	lines.push(`on dark ${DARK}: ${Object.entries(onDark).map(([k, v]) => `${k} ${contrast(v, DARK).toFixed(2)}`).join(', ')}`);
-	lines.push(`on blue #0078d4: white ${contrast('#ffffff', '#0078d4').toFixed(2)} (AA)`);
+	lines.push(`on blue ${T['--page-accent']}: white ${contrast(T['--on-accent'], T['--page-accent']).toFixed(2)}${contrast(T['--on-accent'], T['--page-accent']) >= 4.5 ? ' (AA)' : ' (FAILS)'}`);
 	// Agent colours (theme/extras.css): who is speaking in a conversation. Outside the meaning colours on purpose.
 	const agentLight = { purple: '#8661c5', teal: '#03787c', magenta: '#b4009e', gold: '#8a6400', indigo: '#4f52b2', blue: '#0078d4' };
 	const agentDark = { purple: '#b9a1e8', teal: '#5cc6c9', magenta: '#ef8fe0', gold: '#e8c25a', indigo: '#a9abff', blue: '#6cb8f6' };
 	lines.push(`agents on white: ${Object.entries(agentLight).map(([k, v]) => `${k} ${contrast(v, '#ffffff').toFixed(2)}`).join(', ')}`);
 	lines.push(`agents on dark ${DARK}: ${Object.entries(agentDark).map(([k, v]) => `${k} ${contrast(v, DARK).toFixed(2)}`).join(', ')}`);
 	return lines;
+}
+
+/** A palette's text colours must pass WCAG AA (4.5:1) where they are used: on white, and on the full-colour pages. */
+function paletteChecks() {
+	if (PALETTE.name === 'microsoft') {
+		return [];
+	}
+	const T = TOKENS, out = [];
+	const need = (fg, bg, what) => {
+		if (/^#[0-9a-f]{6}$/i.test(T[fg] ?? '') && /^#[0-9a-f]{6}$/i.test(T[bg] ?? '') && contrast(T[fg], T[bg]) < 4.5) {
+			out.push({ n: 0, kind: `palette colour fails WCAG AA (${contrast(T[fg], T[bg]).toFixed(2)}:1, darken or lighten it)`, text: `${what}: ${fg} ${T[fg]} on ${bg} ${T[bg]}` });
+		}
+	};
+	for (const k of ['--ink', '--body', '--muted', '--blue', '--green', '--red', '--orange', '--purple']) {
+		T['--white'] = '#ffffff';
+		need(k, '--white', 'text on white');
+	}
+	for (const k of ['--on-dark', '--on-dark-body', '--on-dark-muted', '--on-dark-accent', '--on-dark-green', '--on-dark-red', '--on-dark-orange', '--on-dark-purple']) {
+		need(k, '--page-dark', 'text on dark pages');
+	}
+	need('--on-accent', '--page-accent', 'text on accent pages');
+	return out;
 }
 
 // ---------- browser ----------
@@ -565,7 +598,7 @@ for (const [i, p] of pages.entries()) {
 	htmlBody += frame(p, await layout(p.s, ctx), ctx);
 }
 const htmlPath = path.join(buildDir, `${deck.file}.html`);
-fs.writeFileSync(htmlPath, `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(deck.title)}</title><link rel="stylesheet" href="../theme/studio.css"><link rel="stylesheet" href="../theme/deck.css"><link rel="stylesheet" href="../theme/cards.css"><link rel="stylesheet" href="../theme/extras.css"><style>\n${process.env.DECK_FONT === 'inter' ? ':root { --sans: \'Inter\', system-ui, sans-serif; }\n' : ''}${[...new Set(pages.map(p => drawnBy(p.s.layout)))].map(name => PLUGINS.css[name]).filter(Boolean).join('\n')}\n</style></head><body>\n${htmlBody}<script>${PAGE_SCRIPT}</script></body></html>`);
+fs.writeFileSync(htmlPath, `<!doctype html><html lang="${esc(deck.lang ?? 'en')}"><head><meta charset="utf-8"><title>${esc(deck.title)}</title><link rel="stylesheet" href="../theme/studio.css"><link rel="stylesheet" href="../theme/deck.css"><link rel="stylesheet" href="../theme/cards.css"><link rel="stylesheet" href="../theme/extras.css"><style data-palette="${esc(PALETTE.name)}">\n${PALETTE.cssText}\n</style><style>\n${process.env.DECK_FONT === 'inter' ? ':root { --sans: \'Inter\', system-ui, sans-serif; }\n' : ''}${[...new Set(pages.map(p => drawnBy(p.s.layout)))].map(name => PLUGINS.css[name]).filter(Boolean).join('\n')}\n</style></head><body data-motion="${esc(deck.motion ?? 'still')}">\n${htmlBody}<script>${PAGE_SCRIPT}</script></body></html>`);
 
 const browser = await chromium.launch({ executablePath: chromePath(), headless: true, args: ['--headless=new', '--hide-scrollbars', '--force-color-profile=srgb'] });
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
@@ -580,7 +613,7 @@ await page.route('**/*', route => ['file:', 'data:'].includes(new URL(route.requ
 await page.goto(pathToFileURL(htmlPath).href);
 await page.waitForFunction(() => window.__READY__ === true, null, { timeout: 60000 });
 const fonts = await page.evaluate(() => ({ aptos: [...document.fonts].some(f => f.family.replace(/"/g, '') === 'Aptos' && f.status === 'loaded') }));
-const lint = [...(await page.evaluate(() => window.__lint())), ...staticChecks()].sort((a, b) => a.n - b.n);
+const lint = [...(await page.evaluate(() => window.__lint())), ...staticChecks(), ...paletteChecks()].sort((a, b) => a.n - b.n);
 // Words on each slide (its last click), as the check counts them: the title, labels, numbers and the chrome don't count.
 const wordsPerSlide = await page.evaluate(() => { const m = new Map(); for (const el of document.querySelectorAll('.slide[data-words]')) m.set(el.dataset.slide, el.dataset.words); return [...m].map(([k, v]) => `${k}: ${v}`).join(', '); });
 // Design files that don't load, or break the rules (unscoped CSS, soft shadows), are reported with the page they're on.

@@ -13,10 +13,10 @@
 .bs-dot.now { background: var(--blue); color: #fff; }
 .bs-dot.next { background: #fff; color: var(--faint); box-shadow: inset 0 0 0 2px var(--line-strong); }
 .bs-cap { font-size: 34px; font-weight: 600; letter-spacing: -.005em; color: var(--ink); white-space: nowrap; }
-.bg-dark .bs-dot.done { background: rgba(255, 255, 255, .14); color: #6cb8f6; }
-.bg-dark .bs-dot.now { background: #6cb8f6; color: #1b1b1f; }
+.bg-dark .bs-dot.done { background: rgba(255, 255, 255, .14); color: var(--on-dark-accent); }
+.bg-dark .bs-dot.now { background: var(--on-dark-accent); color: var(--page-dark); }
 .bg-dark .bs-dot.next { background: none; color: #72767e; box-shadow: inset 0 0 0 2px #3a3d44; }
-.bg-dark .bs-cap { color: #fff; }
+.bg-dark .bs-cap { color: var(--on-dark); }
 
 /* ---------- shared bits: faces, speech on arrows, hidden until a later click ---------- */
 .ca-face { position: relative; display: inline-grid; place-items: center; border-radius: 50%; background: var(--tint); color: var(--fg); flex: none; }
@@ -166,15 +166,15 @@
 .ix-face .cv-av { box-shadow: 0 0 0 6px var(--ix-paper, #fff); }
 /* A: four cards, light and dark like the chats */
 .ix-card { position: absolute; border-radius: 34px; background: var(--surface); --ix-paper: var(--surface); }
-.ix-card.bg-dark { background: #1b1b1f; --ix-paper: #1b1b1f; }
+.ix-card.bg-dark { background: var(--page-dark); --ix-paper: var(--page-dark); }
 .ix-n { position: absolute; left: 30px; top: 30px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--blue-tint); color: var(--blue); font-size: 27px; font-weight: 700; }
 .ix-room { position: absolute; right: 32px; top: 50px; color: var(--muted); }
 .ix-icon { position: absolute; z-index: 2; transform: translate(-50%, -50%); width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--blue); box-shadow: 0 0 0 3px var(--line); }
 .ix-card-t { position: absolute; left: 28px; right: 28px; bottom: 46px; text-align: center; font-size: 38px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; color: var(--ink); }
-.ix-card.bg-dark .ix-n { background: rgba(255, 255, 255, .12); color: #6cb8f6; }
-.ix-card.bg-dark .ix-room { color: #a9adb6; }
-.ix-card.bg-dark .ix-icon { background: #2b2d34; color: #6cb8f6; box-shadow: 0 0 0 3px #3a3d44; }
-.ix-card.bg-dark .ix-card-t { color: #fff; }
+.ix-card.bg-dark .ix-n { background: rgba(255, 255, 255, .12); color: var(--on-dark-accent); }
+.ix-card.bg-dark .ix-room { color: var(--on-dark-muted); }
+.ix-card.bg-dark .ix-icon { background: #2b2d34; color: var(--on-dark-accent); box-shadow: 0 0 0 3px #3a3d44; }
+.ix-card.bg-dark .ix-card-t { color: var(--on-dark); }
 /* B: the inbox */
 .ix-win { position: absolute; border-radius: 30px; background: #fff; box-shadow: 0 0 0 2px var(--line-strong); overflow: hidden; }
 .ix-bar { position: absolute; left: 0; top: 0; right: 0; display: flex; align-items: center; gap: 30px; padding: 0 34px; background: var(--surface); }
@@ -199,7 +199,7 @@
 .ix-left { position: absolute; left: 96px; top: 0; bottom: 0; width: 820px; display: flex; flex-direction: column; justify-content: center; }
 .ix-big { margin-top: 20px; font-size: 92px; font-weight: 600; letter-spacing: -.03em; line-height: 1.06; color: #fff; }
 .ix-sub { margin-top: 28px; font-size: 34px; line-height: 1.35; color: #c4c7ce; }
-.ix-listen { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; --ix-paper: #1b1b1f; }
+.ix-listen { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; --ix-paper: var(--page-dark); }
 .ix-bubble { position: absolute; z-index: 2; transform: translate(-50%, -50%); width: 400px; height: 220px; border-radius: 110px; background: #fff; display: flex; align-items: center; justify-content: center; gap: 30px; }
 .ix-bubble::after { content: ''; position: absolute; left: 70px; bottom: -34px; border-style: solid; border-width: 40px 34px 0 0; border-color: #fff transparent transparent transparent; }
 .ix-bubble i { width: 46px; height: 46px; border-radius: 50%; background: var(--blue); }
@@ -241,7 +241,7 @@
 .cv-row.you .cv-bubble { border-top-left-radius: 26px; border-top-right-radius: 6px; }
 .cv-row.event { align-items: center; }
 .cv-row.event .cv-bubble { border-radius: 26px; font-style: italic; }
-.bg-dark .cv-model { color: #a9adb6; }
+.bg-dark .cv-model { color: var(--on-dark-muted); }
 .bg-dark .cv-bubble { color: #f3f3f5; }
 .bg-dark .cv-row.you { --who: #6cb8f6; --who-tint: rgba(108, 184, 246, .16); }
 .bg-dark .cv-row.you .ca-face { background: rgba(108, 184, 246, .16); color: #6cb8f6; }

@@ -103,11 +103,22 @@ export function body(inner, { vcenter = true, full = false } = {}) {
 
 // The logo is not part of the repo: drop the official one into assets/brand/logo.svg (gitignored, see README). Without
 // it, or with DECK_BRAND=off, the title and closing cards show the wordmark alone.
+// A deck can name its own brand: deck.brand = 'Contoso Labs' (the word alone), { name, logo: 'assets/x.svg' }, or false
+// (no wordmark at all). Without it the cover shows "Microsoft" (DECK_BRAND_NAME overrides the word).
 const BRAND_FILE = path.join(ROOT, 'assets/brand/logo.svg');
+let BRAND = null;
+export function setBrand(brand) {
+	BRAND = brand ?? null;
+}
 export function msLogo() {
-	const name = `<span class="name" data-t>${esc(process.env.DECK_BRAND_NAME ?? 'Microsoft')}</span>`;
-	if (process.env.DECK_BRAND !== 'off' && fs.existsSync(BRAND_FILE)) {
-		return `<div class="ms-logo"><span class="mark">${fs.readFileSync(BRAND_FILE, 'utf8')}</span>${name}</div>`;
+	if (BRAND === false) {
+		return '';
+	}
+	const own = typeof BRAND === 'string' ? { name: BRAND } : BRAND;
+	const name = `<span class="name" data-t>${esc(own?.name ?? process.env.DECK_BRAND_NAME ?? 'Microsoft')}</span>`;
+	const file = own ? (own.logo ? path.resolve(ROOT, own.logo) : null) : BRAND_FILE;
+	if (process.env.DECK_BRAND !== 'off' && file && fs.existsSync(file)) {
+		return `<div class="ms-logo"><span class="mark">${fs.readFileSync(file, 'utf8')}</span>${name}</div>`;
 	}
 	return `<div class="ms-logo">${name}</div>`;
 }
