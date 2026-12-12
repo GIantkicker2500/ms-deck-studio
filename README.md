@@ -33,6 +33,7 @@ pictures ([docs/illustrating.md](docs/illustrating.md) explains how).
 
 | | |
 | --- | --- |
+| [![defence](dist/examples/defence-contact.png)](dist/examples/defence.pdf) | **A project defence** · own palette, animated<br>A short pitch for a room-booking system in jade and amber, then a backup section that answers the usual questions. Present it with `npm run present`.<br>[PDF](dist/examples/defence.pdf) · [source](examples/defence.mjs) |
 | [![demo-talk](dist/examples/demo-talk-contact.png)](dist/examples/demo-talk.pdf) | **A team of agents**<br>A hackathon demo talk: where the idea came from, how it works click by click, a live demo, real moments as chats.<br>[PDF](dist/examples/demo-talk.pdf) · [source](examples/demo-talk.mjs) |
 | [![new-terminal](dist/examples/new-terminal-contact.png)](dist/examples/new-terminal.pdf) | **A port**<br>Four cargo lines move to a new terminal before the old quay closes: a ship of countable boxes, a lighthouse over hazards, a storm.<br>[PDF](dist/examples/new-terminal.pdf) · [source](examples/new-terminal.mjs) |
 | [![pet-studio-example](dist/examples/pet-studio-example-contact.png)](dist/examples/pet-studio-example.pdf) | **A pixel film set** · real work<br>Films, reels, images and new moves of the VS Code pet, made by asking an agent in chat. Real sprites.<br>[PDF](dist/examples/pet-studio-example.pdf) · [source](examples/pet-studio-example.mjs) |
@@ -103,9 +104,14 @@ illustrated deck in the same style.
   and opens every address.
 - **A privacy check.** `npm run privacy` searches the repo and the notes for words on a denylist that you keep outside
   the repo.
-- **A skill for agents.** [.github/skills/ms-deck](.github/skills/ms-deck/SKILL.md) asks you three things (goal and
-  audience, level of craft, what must not appear), writes a brief with everything else as assumptions you can
-  correct, then builds and checks the deck with this kit.
+- **Palettes.** Every colour and the title font are tokens. A palette file swaps them for one deck, and the build
+  checks its contrast. See [docs/tokens.md](docs/tokens.md#your-own-palette).
+- **Animated HTML.** `npm run present` turns a built deck into one self-contained HTML file that plays the same clicks
+  with motion (fade, rise, grow, draw, count up), with a notes window. `npm run test:present` checks that every click
+  comes to rest exactly on its PDF page. See [docs/builds.md](docs/builds.md#presenting-with-animation).
+- **A skill for agents.** [.github/skills/ms-deck](.github/skills/ms-deck/SKILL.md) asks you eight short things (goal
+  and audience, setting and length, level of craft, look, motion, language, what must not appear, who checks it),
+  writes a brief with everything else as assumptions you can correct, then builds and checks the deck with this kit.
 
 ## Quick start
 
@@ -120,6 +126,8 @@ npm run new -- my-talk --title "Your claim" --world "a harbour"
 npm run build -- --deck my-talk       # out/my-talk.pdf, -contact.png, -notes.md, -checks.txt
 npm run review -- --deck my-talk      # out/my-talk-review/: every page with its four quarters zoomed, plus hints
 npm run pptx -- --deck my-talk        # out/my-talk.pptx: one slide per click, speaker notes in the notes pane
+npm run present -- --deck my-talk     # out/my-talk.html: the same clicks, animated, in one file
+npm run test:present -- --deck my-talk  # every click comes to rest on its PDF page
 ```
 
 `--strict` makes a build fail unless its checks are clean (CI uses it). Text is set in Aptos when Microsoft Office is
@@ -161,6 +169,7 @@ A slide looks like this:
 | [examples/demo-talk.mjs](examples/demo-talk.mjs) | A hackathon demo talk. It goes from a cover with a tree of ideas, through where the idea came from and how it works click by click, to a live demo, real moments as chats, what's next, and one closing line. | `npm run build -- --deck demo-talk` |
 | [examples/metaphors.mjs](examples/metaphors.mjs) | A long talk: a signpost cover, signpost dividers, and a different drawn metaphor on every slide | `npm run build -- --deck metaphors` |
 | [examples/study-report.mjs](examples/study-report.mjs) | A study: the puzzle, method, one example, mechanism, results, and so what | `npm run build -- --deck study-report` |
+| [examples/defence.mjs](examples/defence.mjs) | A project defence: a short pitch on a custom palette (jade and amber) with motion, then a backup section that answers the usual questions | `npm run build -- --deck defence` |
 | [examples/results-page.mjs](examples/results-page.mjs) | One results table: baseline, change, overall, sample size, unit | `npm run build -- --deck results-page` |
 
 Every name and number in the examples is made up: Contoso, Fabrikam, Northwind Traders and the other Microsoft sample

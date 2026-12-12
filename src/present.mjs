@@ -162,7 +162,7 @@ const PLAYER_JS = `
 		if (n === cur) return;
 		const prev = pages[cur], next = pages[n];
 		const sameSlide = prev && prev.dataset.slide === next.dataset.slide && n === cur + 1;
-		pages.forEach(p => p.classList.remove('is-current', 'enter', 'step'));
+		pages.forEach(p => p.classList.remove('is-current', 'm-enter', 'm-step'));
 		next.querySelectorAll('.m-was-now').forEach(el => el.classList.remove('m-was-now'));
 		prepare(next);
 		void next.offsetWidth;
@@ -171,10 +171,10 @@ const PLAYER_JS = `
 			if (sameSlide) {
 				const was = new Set([...prev.querySelectorAll('.rv-now')].map(el => el.dataset.key));
 				next.querySelectorAll('.rv-past').forEach(el => { if (was.has(el.dataset.key)) el.classList.add('m-was-now'); });
-				next.classList.add('step');
+				next.classList.add('m-step');
 				countUp(next, '.rv-now .counter-num, .rv-now.counter .counter-num');
 			} else {
-				next.classList.add('enter');
+				next.classList.add('m-enter');
 				countUp(next, '.counter-num, .hero-value, .bn-value, .tf-card-big .num');
 			}
 		}

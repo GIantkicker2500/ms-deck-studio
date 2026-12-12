@@ -490,7 +490,8 @@ function staticChecks() {
 			}
 		}
 		const texty = own.filter(p => TEXTY.has(p.s.layout)).length;
-		if (own.length >= 4 && texty * 2 > own.length) {
+		// A backup section (section.backup: true) is looked things up in during questions, not presented: tables are fine.
+		if (own.length >= 4 && texty * 2 > own.length && !sec.backup) {
 			out.push({ n: pages.indexOf(own[0]) + 1, kind: `text-box layouts on ${texty} of ${own.length} slides in this part (make at least half diagrams, pictures or big single ideas)`, text: sec.short ?? sec.title });
 		}
 	}
