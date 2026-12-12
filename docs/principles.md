@@ -22,8 +22,10 @@ most of them; the rest are on the review list in [presenting.md](presenting.md).
    say it was reworded. Previews and prototypes say so with a pill (`tag: { text: 'Prototype', tone: 'orange' }`).
 9. **The story before the point.** If a slide relies on a real event, a `story` slide comes right before it: when, who,
    what they did, what went wrong, the outcome. The point may not depend on the notes for the facts.
-10. **It must survive any PDF viewer.** No blurred shadows, filters or animations: macOS Preview draws them as grey
-    boxes. A build is one page per click, so presenting is pressing the right arrow.
+10. **It must survive any PDF viewer.** No blurred shadows, filters or animations in the PDF: macOS Preview draws them as
+    grey boxes. A build is one page per click, so presenting is pressing the right arrow. Motion lives only in the
+    animated HTML player (`npm run present`), and every animation comes to rest on its PDF page, so the PDF is always
+    the fallback. Motion explains, it doesn't decorate: under 0.6 s, no loops, nothing moves while people read it.
 
 ## The tone
 

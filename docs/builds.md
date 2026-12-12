@@ -52,3 +52,32 @@ the talk. The guide's handout is the reference for every layout.
 
 Optional delivery: set `deliverDir` (and `deliverNames: { pdf, contact, notes }`) on the deck, or `DELIVER_DIR`, and
 the build copies the fresh files there.
+
+## Presenting with animation
+
+The PDF stays the safe copy: it opens anywhere and every click is a page. For a talk in the browser,
+`npm run present -- --deck <name>` (after a build) writes `out/<deck>.html`, one self-contained file with fonts and
+images inside, that plays the same clicks with motion.
+
+Keys: right arrow, space or a click go forward; left arrow goes back; a number then Enter jumps to that page;
+`F` full screen; `S` opens the speaker notes in a second window that follows along; `B` blacks the screen;
+Home and End go to the first and last page.
+
+How much moves is set on the deck with `motion`:
+
+| `motion` | What moves |
+| --- | --- |
+| `'still'` (default) | nothing; pages swap like the PDF |
+| `'subtle'` | new pieces fade or rise in, bars grow, lines draw, numbers count up |
+| `'lively'` | the same, a little longer and with a small pop on the newest piece |
+
+A slide can opt out with `motion: 'fade'` (only a soft fade) or `motion: 'none'`. A section with `backup: true` is a
+good place for `motion: 'fade'`: backup slides are for answering questions, not for a show.
+
+Motion only ever plays the way in: when it stops, the page must look exactly like its PDF page.
+`npm run test:present -- --deck <name>` checks that. It plays every page, waits until nothing moves and compares it
+with `out/<deck>-slides/NNN.png`. `--frames` also saves a frame mid-motion, to see what the audience sees.
+
+The HTML embeds Inter, so set `font: 'inter'` on a deck you will present from the HTML: then the build and the
+player use the same font on every machine, and the test can compare them pixel for pixel.
+

@@ -103,11 +103,22 @@ export function body(inner, { vcenter = true, full = false } = {}) {
 
 // The logo is not part of the repo: drop the official one into assets/brand/logo.svg (gitignored, see README). Without
 // it, or with DECK_BRAND=off, the title and closing cards show the wordmark alone.
+// A deck can name its own brand: deck.brand = 'Contoso Labs' (the word alone), { name, logo: 'assets/x.svg' }, or false
+// (no wordmark at all). Without it the cover shows "Microsoft" (DECK_BRAND_NAME overrides the word).
 const BRAND_FILE = path.join(ROOT, 'assets/brand/logo.svg');
+let BRAND = null;
+export function setBrand(brand) {
+	BRAND = brand ?? null;
+}
 export function msLogo() {
-	const name = `<span class="name" data-t>${esc(process.env.DECK_BRAND_NAME ?? 'Microsoft')}</span>`;
-	if (process.env.DECK_BRAND !== 'off' && fs.existsSync(BRAND_FILE)) {
-		return `<div class="ms-logo"><span class="mark">${fs.readFileSync(BRAND_FILE, 'utf8')}</span>${name}</div>`;
+	if (BRAND === false) {
+		return '';
+	}
+	const own = typeof BRAND === 'string' ? { name: BRAND } : BRAND;
+	const name = `<span class="name" data-t>${esc(own?.name ?? process.env.DECK_BRAND_NAME ?? 'Microsoft')}</span>`;
+	const file = own ? (own.logo ? path.resolve(ROOT, own.logo) : null) : BRAND_FILE;
+	if (process.env.DECK_BRAND !== 'off' && file && fs.existsSync(file)) {
+		return `<div class="ms-logo"><span class="mark">${fs.readFileSync(file, 'utf8')}</span>${name}</div>`;
 	}
 	return `<div class="ms-logo">${name}</div>`;
 }
@@ -303,19 +314,22 @@ export const LAYOUTS = {
 			html += `<div class="seq-party t-${tone}" style="left:${px(i)}px">${iconTile(p.icon ?? 'person', { tone, size: 44 })}<div><div class="t" data-t>${fmt(p.title)}</div>${p.sub ? `<div class="s" data-t>${fmt(p.sub)}</div>` : ''}</div></div>`;
 			svg += `<line x1="${px(i)}" y1="90" x2="${px(i)}" y2="${h}" stroke="var(--line-strong)" stroke-width="2" stroke-dasharray="6 8"/>`;
 		});
+		// Every element of a step carries data-group (its step number), so clicks can reveal one message at a time.
 		for (const { st, line, i } of rows) {
 			const a = px(st.from), b = px(st.to);
 			const dir = Math.sign(b - a) || 1;
 			const tone = st.tone ?? 'blue';
-			svg += `<path d="M ${a + dir * 8} ${line} L ${b - dir * 10} ${line}" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linecap="round"/>${arrowHead(b - dir * 10, line, a, line, 'var(--ink)', 2.5)}`;
-			html += `<span class="seq-n t-${tone}" data-t style="top:${line}px">${i + 1}</span>`;
-			html += `<div class="seq-msg${st.mono ? ' mono' : ''}" data-t style="left:${(a + b) / 2}px;top:${line - 42}px">${st.mono ? esc(st.text) : fmt(st.text)}</div>`;
+			const lineTone = st.lineTone ? `var(--${st.lineTone})` : 'var(--ink)';
+			let g = `<path class="seq-line" d="M ${a + dir * 8} ${line} L ${b - dir * 10} ${line}" stroke="${lineTone}" stroke-width="2.5" fill="none" stroke-linecap="round"/>${arrowHead(b - dir * 10, line, a, line, lineTone, 2.5)}`;
+			html += `<span class="seq-n t-${tone}" data-t data-group="${i}" style="top:${line}px">${i + 1}</span>`;
+			html += `<div class="seq-msg${st.mono ? ' mono' : ''}" data-t data-group="${i}" style="left:${(a + b) / 2}px;top:${line - 42}px">${st.mono ? esc(st.text) : fmt(st.text)}</div>`;
 			if (st.reply) {
 				const ry = line + 40;
 				const rt = st.replyTone ?? 'green';
-				svg += `<path d="M ${b - dir * 8} ${ry} L ${a + dir * 10} ${ry}" stroke="var(--${rt})" stroke-width="2.5" fill="none" stroke-dasharray="7 7" stroke-linecap="round"/>${arrowHead(a + dir * 10, ry, b, ry, `var(--${rt})`, 2.5)}`;
-				html += `<div class="seq-reply t-${rt}" data-t style="left:${(a + b) / 2}px;top:${ry + 8}px">${fmt(st.reply)}</div>`;
+				g += `<path class="seq-line" d="M ${b - dir * 8} ${ry} L ${a + dir * 10} ${ry}" stroke="var(--${rt})" stroke-width="2.5" fill="none" stroke-dasharray="7 7" stroke-linecap="round"/>${arrowHead(a + dir * 10, ry, b, ry, `var(--${rt})`, 2.5)}`;
+				html += `<div class="seq-reply t-${rt}" data-t data-group="${i}" style="left:${(a + b) / 2}px;top:${ry + 8}px">${fmt(st.reply)}</div>`;
 			}
+			svg += `<g data-group="${i}">${g}</g>`;
 		}
 		return heading(s) + body(`<div class="seq" style="height:${h}px"><svg width="${W}" height="${h}" style="position:absolute;left:0;top:0;overflow:visible">${svg}</svg>${html}</div>`);
 	},

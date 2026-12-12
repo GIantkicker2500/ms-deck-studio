@@ -27,6 +27,21 @@ its area", cut words, not the font size. The guide (`npm run guide`) shows each 
 | `maxWords` | a reference page (a table to look things up in) may raise the 25-word limit |
 | `defines`, `aliases`, `allowTerms` | the term check: terms this slide explains, other spellings, terms used on purpose before they are explained |
 
+| `motion` | in the animated player: `'fade'` (the page fades, nothing builds up; good for backup slides) or `'none'` |
+
+## Fields of the deck
+
+| Field | What it does |
+| --- | --- |
+| `title`, `ref`, `file` | the deck's name, the header line on every slide, the output file name |
+| `slides` or `sections` | the slides, or parts `{ id, title, short, slides }`; a part with `backup: true` is looked up in, not presented, so it may be mostly tables |
+| `palette` | colours and fonts: `'microsoft'` (default), a name in `theme/palettes/`, a file, or an object (see [tokens.md](tokens.md)) |
+| `brand` | the word on covers instead of "Microsoft": `'Contoso Labs'`, `{ name, logo: 'assets/…svg' }`, or `false` |
+| `motion` | the animated player: `'still'` (default, no motion), `'subtle'` or `'lively'` (see [builds.md](builds.md)) |
+| `font` | `'inter'` sets the bundled Inter instead of Aptos / Segoe UI, so the deck looks the same on every machine |
+| `lang` | the language of the slides (`'de'`, `'fr'`…), for hyphenation and screen readers |
+| `wordBudget`, `maxWords`, `nosrc`, `showTiers`, `divider`, `filter`, `variety`, `deliverDir` | the checks and options described on the pages they belong to |
+
 Inline markup in any text field: `{{blue|marked words}}` (tones: blue, green, red, orange, purple, neutral), `**strong**`,
 `` `code` ``, and `\n` for a line break.
 
@@ -59,7 +74,7 @@ Tinted panels and big numbers, no drawings: the fastest way to a good deck. Card
 | `checklist` | 3–5 rows (or 6–10 with `columns: 2, dense: true`) | `items: [{ icon, tone, title (≤ 56; ≤ 38 in 2 cols), sub (≤ 80; ≤ 54 in 2 cols) }]` |
 | `steps` | 2–6 numbered steps (+ a card on the right) | `steps: [{ title (≤ 48), text (≤ 80), tone }]`, `aside: { label, title, text, prompt, mono }` (a copy-paste prompt goes in `prompt`) |
 | `pipeline` | stages left to right | `stages` (2–5): `[{ icon, title (≤ 22), sub (≤ 54), chip, tone, on }]`, `loop: { from, to, label }` (0-based stage indexes, an arrow back), `branch: { from, label, title, sub, tone, icon }` (a failure path under a stage), `stageHeight` (px, default 236: every stage has this height, so raise it if a stage overflows) |
-| `sequence` | messages between 2–4 parties | `parties: [{ icon, title, sub, tone }]`, `steps` (2–5): `[{ from, to (0-based), text (≤ 40), mono, reply (≤ 32), replyTone, tone }]` |
+| `sequence` | messages between 2–4 parties; with `clicks`, one message per click | `parties: [{ icon, title, sub, tone }]`, `steps` (2–5): `[{ from, to (0-based), text (≤ 40), mono, reply (≤ 32), replyTone, tone, lineTone }]` |
 | `journey` | one thing travelling across 3–5 stops | `nodes: [{ icon, title, sub (≤ 50), tone, result, resultTone }]`, `hops: ['label', …]`, `packet: { text, icon }` |
 | `timeline` | 3–8 dates | `items: [{ date, title (≤ 30), sub (≤ 60), tone, now }]`, `alternate: true` (labels above/below, for 6+ items) |
 | `layers` | 2–5 stacked bands | `layers: [{ icon, title, sub, tone, chips: [], callout }]` |

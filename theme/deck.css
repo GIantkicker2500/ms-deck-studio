@@ -42,7 +42,7 @@ html, body { margin: 0; padding: 0; }
 /* Title frame */
 .ms-logo { position: absolute; left: 96px; top: 82px; display: flex; align-items: center; gap: 14px; }
 .ms-logo .mark, .ms-logo .mark svg { width: 32px; height: 32px; display: block; }
-.ms-logo .name { font-size: 27.5px; font-weight: 600; color: #737373; letter-spacing: -.005em; }
+.ms-logo .name { font-size: 27.5px; font-weight: 600; color: var(--wordmark); letter-spacing: -.005em; }
 .tf-left { position: absolute; left: 96px; top: 0; bottom: 0; width: 900px; display: flex; flex-direction: column; justify-content: center; }
 .tf-title { margin-top: 22px; }
 .tf-quote { margin-top: 30px; font-size: 27px; line-height: 1.4; color: var(--body); }
@@ -384,27 +384,39 @@ html, body { margin: 0; padding: 0; }
 
 /* Backgrounds for rhythm: statement, quote, hero, icons. White text on blue is 4.53:1, light text on dark >= 7:1. */
 .slide.bg-tint { background: var(--surface); }
-.slide.bg-dark { background: #1b1b1f; }
-.slide.bg-blue { background: var(--blue); }
+.slide.bg-dark { background: var(--page-dark); }
+.slide.bg-blue { background: var(--page-accent); }
 .bg-tint .chrome-ref, .bg-tint .chrome-count, .bg-tint .sources { color: var(--body); }
-.bg-dark .chrome-ref, .bg-dark .chrome-count, .bg-dark .sources { color: #a9adb6; }
-.bg-dark .sources b { color: #d5d8de; }
-.bg-dark .st-title, .bg-dark .st-title-xl, .bg-dark .stmt-text, .bg-dark .quote-text, .bg-dark .hero-label, .bg-dark .icons-title, .bg-dark .quote-who .name { color: #fff; }
-.bg-dark .stmt-note, .bg-dark .icons-sub, .bg-dark .quote-who .role, .bg-dark .counters-note { color: #c4c7ce; }
-.bg-dark .st-eyebrow { color: #6cb8f6; }
-.bg-dark .quote-mark { color: #6cb8f6; }
+.bg-dark .chrome-ref, .bg-dark .chrome-count, .bg-dark .sources { color: var(--on-dark-muted); }
+.bg-dark .sources b { color: var(--on-dark-body); }
+.bg-dark .st-title, .bg-dark .st-title-xl, .bg-dark .stmt-text, .bg-dark .quote-text, .bg-dark .hero-label, .bg-dark .icons-title, .bg-dark .quote-who .name { color: var(--on-dark); }
+.bg-dark .stmt-note, .bg-dark .icons-sub, .bg-dark .quote-who .role, .bg-dark .counters-note { color: var(--on-dark-body); }
+.bg-dark .st-eyebrow { color: var(--on-dark-accent); }
+.bg-dark .quote-mark { color: var(--on-dark-accent); }
 .bg-dark .mark { background: none; padding: 0; margin: 0; }
-.bg-dark .mark.t-blue, .bg-dark .hero-value.t-blue { color: #6cb8f6; }
-.bg-dark .mark.t-green, .bg-dark .hero-value.t-green { color: #7bd389; }
-.bg-dark .mark.t-red, .bg-dark .hero-value.t-red { color: #f1707b; }
-.bg-dark .mark.t-orange, .bg-dark .hero-value.t-orange { color: #f7a35c; }
-.bg-dark .mark.t-purple, .bg-dark .hero-value.t-purple { color: #b9a1e8; }
+.bg-dark .mark.t-blue, .bg-dark .hero-value.t-blue { color: var(--on-dark-accent); }
+.bg-dark .mark.t-green, .bg-dark .hero-value.t-green { color: var(--on-dark-green); }
+.bg-dark .mark.t-red, .bg-dark .hero-value.t-red { color: var(--on-dark-red); }
+.bg-dark .mark.t-orange, .bg-dark .hero-value.t-orange { color: var(--on-dark-orange); }
+.bg-dark .mark.t-purple, .bg-dark .hero-value.t-purple { color: var(--on-dark-purple); }
 .bg-blue .chrome-ref, .bg-blue .chrome-count, .bg-blue .sources, .bg-blue .sources b, .bg-blue .st-title, .bg-blue .st-title-xl, .bg-blue .st-eyebrow,
 .bg-blue .stmt-text, .bg-blue .stmt-note, .bg-blue .quote-text, .bg-blue .quote-mark, .bg-blue .quote-who .name, .bg-blue .quote-who .role,
-.bg-blue .hero-label, .bg-blue .hero-value, .bg-blue .icons-title, .bg-blue .icons-sub, .bg-blue .counters-note { color: #fff; }
-.bg-blue .mark { color: #fff; background: linear-gradient(to top, transparent .04em, rgba(255, 255, 255, .24) .04em, rgba(255, 255, 255, .24) .44em, transparent .44em); }
+.bg-blue .hero-label, .bg-blue .hero-value, .bg-blue .icons-title, .bg-blue .icons-sub, .bg-blue .counters-note { color: var(--on-accent); }
+.bg-blue .mark { color: var(--on-accent); background: linear-gradient(to top, transparent .04em, rgba(255, 255, 255, .24) .04em, rgba(255, 255, 255, .24) .44em, transparent .44em); }
+/* The cover and the section divider on a full-colour page (bg: 'dark' | 'blue'). */
+.bg-dark .ms-logo .name, .bg-dark .tf-role { color: var(--on-dark-muted); }
+.bg-dark .tf-quote, .bg-dark .sec-sub { color: var(--on-dark-body); }
+.bg-dark .tf-name { color: var(--on-dark); }
+.bg-dark .tf-avatar { background: rgba(255, 255, 255, .1); color: var(--on-dark-accent); }
+.bg-dark .sec-badge { background: rgba(255, 255, 255, .08); color: var(--on-dark-accent); }
+.bg-dark .parts .dot { background: rgba(255, 255, 255, .08); color: var(--on-dark-muted); }
+.bg-dark .parts .dot.done { background: rgba(255, 255, 255, .14); color: var(--on-dark-accent); }
+.bg-dark .parts .cur { background: var(--on-dark-accent); color: var(--page-dark); }
+.bg-dark .parts .line { background: rgba(255, 255, 255, .16); }
+.bg-blue .ms-logo .name, .bg-blue .tf-role, .bg-blue .tf-quote, .bg-blue .sec-sub, .bg-blue .tf-name { color: var(--on-accent); }
+.bg-blue .sec-badge { background: rgba(255, 255, 255, .16); color: var(--on-accent); }
 .bg-dark .progress, .bg-blue .progress { background: rgba(255, 255, 255, .16); }
-.bg-blue .progress > i { background: #fff; }
+.bg-blue .progress > i { background: var(--on-accent); }
 .bg-dark .icons-circle, .bg-blue .icons-circle, .bg-tint .icons-circle { background: #fff; }
 .ui-wrap.center { justify-content: center; }
 
@@ -599,21 +611,21 @@ html, body { margin: 0; padding: 0; }
 .link-badge { background: none; border: none; box-shadow: none; padding: 0; gap: 24px; bottom: 40px; }
 .link-badge svg[data-qr] { border-radius: 6px; }
 .bg-tint .link-badge svg[data-qr], .bg-dark .link-badge svg[data-qr], .bg-blue .link-badge svg[data-qr] { background: #fff; padding: 9px; width: 168px; height: 168px; border-radius: 14px; }
-.bg-dark .link-badge .lb-cap { color: #6cb8f6; }
-.bg-dark .link-badge .lb-title { color: #fff; }
-.bg-dark .link-badge .lb-where { color: #a9adb6; }
-.bg-blue .link-badge .lb-cap, .bg-blue .link-badge .lb-title, .bg-blue .link-badge .lb-where { color: #fff; }
-.bg-dark .link-badge .lb-title .ic, .bg-blue .link-badge .lb-title .ic { color: #fff !important; }
+.bg-dark .link-badge .lb-cap { color: var(--on-dark-accent); }
+.bg-dark .link-badge .lb-title { color: var(--on-dark); }
+.bg-dark .link-badge .lb-where { color: var(--on-dark-muted); }
+.bg-blue .link-badge .lb-cap, .bg-blue .link-badge .lb-title, .bg-blue .link-badge .lb-where { color: var(--on-accent); }
+.bg-dark .link-badge .lb-title .ic, .bg-blue .link-badge .lb-title .ic { color: var(--on-dark) !important; }
 .bg-dark .link-badge .logo svg, .bg-blue .link-badge .logo svg { fill: #fff; }
 
 /* Neutral pills are a plain line with an icon (chips on dividers and statements, the part name at the top). */
 .st-pill.st-pill--plain { padding: 0; }
 .chips .st-pill--plain:not(:last-child), .tf-pills .st-pill--plain:not(:last-child) { margin-right: 18px; }
 .chrome-tier .st-pill--plain { margin-left: 6px; color: var(--muted) !important; }
-.bg-dark .chrome-tier .st-pill--plain { color: #a9adb6 !important; }
-.bg-blue .chrome-tier .st-pill--plain { color: #fff !important; }
-.bg-dark .st-pill--plain:not(.chrome-tier *) { color: #c4c7ce !important; }
-.bg-blue .st-pill--plain { color: #fff !important; }
+.bg-dark .chrome-tier .st-pill--plain { color: var(--on-dark-muted) !important; }
+.bg-blue .chrome-tier .st-pill--plain { color: var(--on-accent) !important; }
+.bg-dark .st-pill--plain:not(.chrome-tier *) { color: var(--on-dark-body) !important; }
+.bg-blue .st-pill--plain { color: var(--on-accent) !important; }
 
 /* Cards: a soft tint by tone, no outline. Icon tiles inside a tinted card turn white so they still show. */
 .st-card { border: none; background: var(--blue-tint); }

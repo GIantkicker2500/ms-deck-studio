@@ -11,6 +11,27 @@ Start from the shape that fits, copy its example, then cut.
 | Study report | puzzle, method, one real example, mechanism, results, so what | 8–14 | [study-report.mjs](../examples/study-report.mjs) |
 | Results page | one table: baseline, change, overall, sample size, unit, sources | 1 | [results-page.mjs](../examples/results-page.mjs) |
 | Decision review | the question, the criteria, the cases (one per slide), the verdict, the next step | 6–10 | use the study shape, with a `quad` or `matrix` for the criteria |
+| Defence | a short pitch (at most 5 slides), then a backup section for the questions: divider, index from question to slide, glossary, backup slides per part, limits, demo, sources | 5 + 10–25 | [defence.mjs](../examples/defence.mjs) |
+
+## Defence
+
+For a pitch in front of a jury or a review board, followed by their questions. The pitch tells one story in at most
+five slides; the backup section is where the answers live.
+
+1. **Pitch** (2–3 minutes): a cover with the one promise, then one slide each for the model, the evidence, the hard
+   part and the result. Animate the pitch (`motion: 'subtle'`): the evidence counts up, the hard part builds click by
+   click.
+2. **Divider** (`section`, `bg: 'dark'`): "Backup", with the parts as chips.
+3. **Index** (`matrix`): the questions they are likely to ask, each with the slide number that answers it. In the
+   player, a number and Enter jumps there. Take the questions from the brief or the course, not from guesses.
+4. **Glossary** (`grid`): every short form on one page, with `defines` so the term check knows it.
+5. **Backup per part**: the same number of slides for each part (two is a good default), each answering a question
+   the pitch raises: what it costs, where it stops, what happens when things go wrong.
+6. **Basics**: the limits you chose (`checklist`, orange), the demo (`demo`, `bg: 'blue'`) with what to watch for,
+   sources and tools.
+
+Mark the backup part with `backup: true` (it may be mostly tables) and its slides with `motion: 'fade'`, so an answer
+is on screen at once. Raise `maxWords` only on the look-up pages.
 
 ## Demo talk
 

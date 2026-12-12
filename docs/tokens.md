@@ -50,3 +50,32 @@ that no text leaves the safe area (60–1860 × 24–1062).
 
 Corners are round (14–22 px on cards, 50% on avatars). Lines are 1.5–3 px; arrows 3–6 px with round caps.
 No blurred shadows anywhere: emphasis is a sharp ring (`box-shadow: 0 0 0 4px var(--fg)`).
+
+## Your own palette
+
+A palette swaps the tokens above for a deck without touching `theme/studio.css`. Put a file in `theme/palettes/`
+and name it on the deck: `palette: 'jade-amber'`. `npm run new -- my-talk --palette jade-amber` does the same.
+
+```js
+export default {
+	name: 'my-palette',
+	vars: { '--ink': '#0d2622', '--blue': '#0e6b5c', '--page-dark': '#0d2622', '--on-dark': '#f3eee2' },
+	fonts: [{ family: 'Bricolage Grotesque', weight: 700, file: 'node_modules/@fontsource/.../latin-700-normal.woff2' }],
+	css: `.progress > i { background: var(--amber); }`,
+};
+```
+
+- `vars` overrides any token of `studio.css`. `--blue` is the accent, whatever colour it really is. Besides the tones
+  and text colours, a palette can set `--display` (title font), `--eyebrow-font` and `--eyebrow-spacing`,
+  `--wordmark`, and the full-colour pages: `--page-dark`, `--on-dark`, `--on-dark-body`, `--on-dark-muted`,
+  `--on-dark-accent`, `--page-accent`, `--on-accent`.
+- `fonts` are embedded in the build (and in the animated HTML). Use local files, never a web font link.
+- `css` is for small touches only, such as the marker colour or the progress bar. Scope it to the page type it is for.
+- Keep the meaning colours (green good, red bad, orange attention, purple the AI) unless you have a reason.
+
+Every build checks the palette: each text tone must reach 4.5:1 on white, and the text colours of dark and accent
+pages must reach 4.5:1 on their page. A failure shows in `out/<deck>-checks.txt` like any other check.
+[theme/palettes/jade-amber.mjs](../theme/palettes/jade-amber.mjs) is a worked example: deep jade with lantern amber
+and mint, taken from a screenshot of an earlier deck. To make your own from a screenshot, sample five colours (page,
+ink, accent, highlight, a soft second accent), darken the accent until it passes on white, and build once.
+
