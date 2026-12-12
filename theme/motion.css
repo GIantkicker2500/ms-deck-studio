@@ -1,0 +1,50 @@
+/* Motion for the animated HTML player (npm run present). Never loaded by the PDF build.
+   Every animation only sets where an element comes FROM (fill-mode backwards); where it ends is the element's own style,
+   so the last frame of each click is exactly the PDF page. The player puts .enter on a slide it arrives at from another
+   slide, and .step on a page it reaches by a click on the same slide. body[data-motion]: still | subtle | lively;
+   a slide can say data-motion="fade" (only the page fades) or "none" (no motion at all). */
+
+:root { --m-fast: 240ms; --m-mid: 380ms; --m-slow: 560ms; --m-ease: cubic-bezier(.2, .7, .2, 1); --m-rise: 14px; }
+body[data-motion='lively'] { --m-rise: 26px; }
+
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-rise { from { opacity: 0; transform: translateY(var(--m-rise)); } }
+@keyframes m-grow-x { from { transform: scaleX(0); } }
+@keyframes m-grow-y { from { transform: scaleY(0); } }
+@keyframes m-draw { from { stroke-dashoffset: var(--m-len, 1); } }
+@keyframes m-undim { from { opacity: 1; } }
+@keyframes m-pop { from { opacity: 0; transform: scale(.94); } }
+
+/* The page itself */
+body:not([data-motion='still']) .slide.enter:not([data-motion='none']) { animation: m-fade var(--m-fast) ease-out backwards; }
+
+/* A new slide: the title, then the body (subtle: as one; lively: each part in turn) */
+body:not([data-motion='still']) .slide.enter:not([data-motion='none']):not([data-motion='fade']) :is(.head, .tf-left, .sec-text, .stmt) { animation: m-rise var(--m-mid) var(--m-ease) 60ms backwards; }
+body:not([data-motion='still']) .slide.enter:not([data-motion='none']):not([data-motion='fade']) .body { animation: m-rise var(--m-mid) var(--m-ease) 140ms backwards; }
+body[data-motion='lively'] .slide.enter:not([data-motion='none']):not([data-motion='fade']) .body > * > * { animation: m-rise var(--m-mid) var(--m-ease) calc(160ms + var(--m-i, 0) * 70ms) backwards; }
+body:not([data-motion='still']) .slide.enter:not([data-motion='none']):not([data-motion='fade']) :is(.tf-card, .sec-badge) { animation: m-pop var(--m-slow) var(--m-ease) 220ms backwards; }
+
+/* Charts: bars grow from their base, one after the other; their values follow */
+body:not([data-motion='still']) .slide.enter:not([data-motion='none']):not([data-motion='fade']) .bar-h { transform-origin: left center; animation: m-grow-x var(--m-slow) var(--m-ease) calc(260ms + var(--m-i, 0) * 140ms) backwards; }
+body:not([data-motion='still']) .slide.enter:not([data-motion='none']):not([data-motion='fade']) .bar-v { transform-origin: center bottom; animation: m-grow-y var(--m-slow) var(--m-ease) calc(260ms + var(--m-i, 0) * 140ms) backwards; }
+body:not([data-motion='still']) .slide.enter:not([data-motion='none']):not([data-motion='fade']) :is(.bar-hvalue, .bar-value) { animation: m-fade var(--m-fast) ease-out calc(560ms + var(--m-i, 0) * 140ms) backwards; }
+body:not([data-motion='still']) .slide.enter:not([data-motion='none']):not([data-motion='fade']) .tf-row .bar i { transform-origin: left center; animation: m-grow-x var(--m-slow) var(--m-ease) calc(420ms + var(--m-i, 0) * 110ms) backwards; }
+
+/* Diagrams: lines draw themselves from their start (the player measures each path into --m-len), nodes fade in */
+body:not([data-motion='still']) .slide.enter:not([data-motion='none']):not([data-motion='fade']) [data-m-draw] { stroke-dasharray: var(--m-len) var(--m-len); animation: m-draw var(--m-slow) var(--m-ease) calc(300ms + var(--m-i, 0) * 120ms) backwards; }
+body:not([data-motion='still']) .slide.enter:not([data-motion='none']):not([data-motion='fade']) .flow-node { animation: m-pop var(--m-mid) var(--m-ease) calc(120ms + var(--m-i, 0) * 90ms) backwards; }
+body:not([data-motion='still']) .slide.enter:not([data-motion='none']):not([data-motion='fade']) .flow-label { animation: m-fade var(--m-fast) ease-out calc(520ms + var(--m-i, 0) * 120ms) backwards; }
+
+/* Clicks on the same slide: the new item rises in, the one before it dims down, a message's line draws itself */
+body:not([data-motion='still']) .slide.step:not([data-motion='none']):not([data-motion='fade']) .rv-now { animation: m-rise var(--m-mid) var(--m-ease) backwards; }
+body:not([data-motion='still']) .slide.step:not([data-motion='none']):not([data-motion='fade']) .rv-past.m-was-now { animation: m-undim var(--m-mid) ease-out backwards; }
+body:not([data-motion='still']) .slide.step:not([data-motion='none']):not([data-motion='fade']) g.rv-now { animation: m-fade var(--m-fast) ease-out backwards; }
+body:not([data-motion='still']) .slide.step:not([data-motion='none']):not([data-motion='fade']) g.rv-now [data-m-draw] { stroke-dasharray: var(--m-len) var(--m-len); animation: m-draw var(--m-slow) var(--m-ease) backwards; }
+body:not([data-motion='still']) .slide.step:not([data-motion='none']):not([data-motion='fade']) .bs-cap { animation: m-fade var(--m-fast) ease-out backwards; }
+
+
+/* Reduced motion: fades only, no movement, no drawing, no counting */
+@media (prefers-reduced-motion: reduce) {
+	body:not([data-motion='still']) .slide * { animation: none !important; }
+	body:not([data-motion='still']) .slide.enter { animation: m-fade 160ms ease-out backwards !important; }
+}

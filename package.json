@@ -11,6 +11,8 @@
 		"new": "node src/new.mjs",
 		"review": "node src/review.mjs",
 		"pptx": "node src/pptx.mjs",
+		"present": "node src/present.mjs",
+		"test:present": "node src/test-present.mjs",
 		"guide": "node src/build.mjs --deck specimens --no-pdf && node src/build.mjs --deck guide && node src/handout.mjs --deck guide",
 		"examples": "node src/build-all.mjs examples",
 		"gallery": "node src/gallery.mjs",

@@ -27,6 +27,8 @@ const STEP_AWARE = new Set(['convo', 'screens', 'branches', 'room', 'team']);
 const REVEAL = {
 	pillars: '.pillar', counters: '.counter', checklist: '.check-row', steps: '.step', pipeline: '.stage', journey: '.j-node',
 	timeline: '.tl-item', grid: '.gcard', board: '.bcol', icons: '.icons-item', cycle: '.cy-node', lanes: '.ln-step',
+	// Items that are drawn in several pieces (a message: its arrow, number and label) share a data-group number.
+	sequence: '[data-group]',
 };
 // Layouts drawn without the header line and slide counter.
 const BARE = new Set(['title', 'end', 'close', 'cover-branches']);
@@ -36,6 +38,9 @@ const deck = await getDeck(args.deck ?? 'guide');
 // The deck's colours and fonts (theme/palettes/, default Microsoft) and the word on its covers.
 const PALETTE = await loadPalette(deck.palette);
 const TOKENS = resolvedTokens(PALETTE);
+// Inter (bundled) instead of Aptos / Segoe UI: DECK_FONT=inter, or font: 'inter' on the deck. A deck that is played on
+// other machines (npm run present) should use it, so its text wraps the same everywhere.
+const INTER = process.env.DECK_FONT === 'inter' || deck.font === 'inter';
 if ('brand' in deck) {
 	setBrand(deck.brand);
 }
@@ -143,7 +148,8 @@ function frame(p, inner, ctx) {
 		throw new Error(`Slide ${p.slideNo} (${s.id}): layout "${s.layout}" has clicks but no items to reveal (add reveal: '.css-selector', or give the design clicks: true and draw ctx.step)`);
 	}
 	const stepAttr = p.step ? ` data-step="${p.step}"${reveal ? ` data-reveal="${esc(reveal)}" data-reveal-from="${s.revealFrom ?? 1}"${s.keepPast ? ' data-keep-past' : ''}` : ''}` : '';
-	return `<section class="${cls}" data-n="${ctx.n}" data-slide="${p.slideNo}"${stepAttr} data-id="${esc(s.id ?? '')}" data-layout="${s.layout}"${bare ? ' data-bare' : ''}${deck.wordBudget && !s.maxWords ? ` data-word-budget="${Number(deck.wordBudget)}"` : ''}${(s.maxWords ?? deck.maxWords) ? ` data-max-words="${Number(s.maxWords ?? deck.maxWords)}"` : ''}>${chrome}${tier}${inner}${steps}${link}${sources}${progress}</section>\n`;
+	const motion = s.motion ? ` data-motion="${esc(s.motion)}"` : '';
+	return `<section class="${cls}" data-n="${ctx.n}" data-slide="${p.slideNo}"${motion}${stepAttr} data-id="${esc(s.id ?? '')}" data-layout="${s.layout}"${bare ? ' data-bare' : ''}${deck.wordBudget && !s.maxWords ? ` data-word-budget="${Number(deck.wordBudget)}"` : ''}${(s.maxWords ?? deck.maxWords) ? ` data-max-words="${Number(s.maxWords ?? deck.maxWords)}"` : ''}>${chrome}${tier}${inner}${steps}${link}${sources}${progress}</section>\n`;
 }
 
 /** "m:ss" or "h:mm:ss" for a number of seconds. */
@@ -215,12 +221,18 @@ const PAGE_SCRIPT = `
 for (const slide of document.querySelectorAll('.slide[data-reveal]')) {
 	const step = Number(slide.dataset.step), from = Number(slide.dataset.revealFrom);
 	const shown = from + step - 1;
-	const items = [...slide.querySelectorAll(slide.dataset.reveal)];
-	items.forEach((el, i) => {
+	const found = [...slide.querySelectorAll(slide.dataset.reveal)];
+	// Pieces with the same data-group are one item (revealed together); everything else is its own item.
+	const grouped = found.length && found.every(el => el.dataset.group !== undefined);
+	const groups = grouped ? [...new Set(found.map(el => el.dataset.group))].sort((a, b) => a - b) : null;
+	const items = grouped ? groups : found;
+	const piecesOf = item => grouped ? found.filter(el => el.dataset.group === item) : [item];
+	items.forEach((item, i) => {
 		const keep = slide.hasAttribute('data-keep-past');
 		const state = i < shown - 1 ? (keep ? 'rv-kept' : 'rv-past') : i === shown - 1 ? 'rv-now' : 'rv-later';
-		el.dataset.key = 'reveal-' + i;
-		el.classList.add(state);
+		piecesOf(item).forEach((el, j) => { el.dataset.key = 'reveal-' + i + (grouped ? '-' + j : ''); el.classList.add(state); });
+		if (grouped) return;
+		const el = item;
 		// A connector right before an item (an arrow between two stages) shows and hides with it.
 		const prev = el.previousElementSibling;
 		if (i > 0 && prev && !items.includes(prev) && state !== 'rv-now') {
@@ -598,7 +610,7 @@ for (const [i, p] of pages.entries()) {
 	htmlBody += frame(p, await layout(p.s, ctx), ctx);
 }
 const htmlPath = path.join(buildDir, `${deck.file}.html`);
-fs.writeFileSync(htmlPath, `<!doctype html><html lang="${esc(deck.lang ?? 'en')}"><head><meta charset="utf-8"><title>${esc(deck.title)}</title><link rel="stylesheet" href="../theme/studio.css"><link rel="stylesheet" href="../theme/deck.css"><link rel="stylesheet" href="../theme/cards.css"><link rel="stylesheet" href="../theme/extras.css"><style data-palette="${esc(PALETTE.name)}">\n${PALETTE.cssText}\n</style><style>\n${process.env.DECK_FONT === 'inter' ? ':root { --sans: \'Inter\', system-ui, sans-serif; }\n' : ''}${[...new Set(pages.map(p => drawnBy(p.s.layout)))].map(name => PLUGINS.css[name]).filter(Boolean).join('\n')}\n</style></head><body data-motion="${esc(deck.motion ?? 'still')}">\n${htmlBody}<script>${PAGE_SCRIPT}</script></body></html>`);
+fs.writeFileSync(htmlPath, `<!doctype html><html lang="${esc(deck.lang ?? 'en')}"><head><meta charset="utf-8"><title>${esc(deck.title)}</title><link rel="stylesheet" href="../theme/studio.css"><link rel="stylesheet" href="../theme/deck.css"><link rel="stylesheet" href="../theme/cards.css"><link rel="stylesheet" href="../theme/extras.css"><style data-palette="${esc(PALETTE.name)}">\n${PALETTE.cssText}\n</style><style>\n${INTER ? ':root { --sans: \'Inter\', system-ui, sans-serif; }\n' : ''}${[...new Set(pages.map(p => drawnBy(p.s.layout)))].map(name => PLUGINS.css[name]).filter(Boolean).join('\n')}\n</style></head><body data-motion="${esc(deck.motion ?? 'still')}">\n${htmlBody}<script>${PAGE_SCRIPT}</script></body></html>`);
 
 const browser = await chromium.launch({ executablePath: chromePath(), headless: true, args: ['--headless=new', '--hide-scrollbars', '--force-color-profile=srgb'] });
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
@@ -677,6 +689,13 @@ pages.forEach((p, i) => {
 	}
 });
 fs.writeFileSync(path.join(outDir, `${deck.file}-notes.md`), notes.join('\n'));
+// What the animated player (npm run present) needs besides the pages: the notes per page and the font that was used.
+fs.writeFileSync(path.join(buildDir, `${deck.file}.meta.json`), JSON.stringify({
+	title: deck.title, lang: deck.lang ?? 'en', motion: deck.motion ?? 'still', palette: PALETTE.name,
+	font: INTER ? 'inter' : fonts.aptos ? 'aptos' : 'fallback',
+	slides: totalSlides,
+	pages: pages.map(p => ({ slide: p.slideNo, step: p.step, steps: p.steps, id: p.s.id ?? '', title: plain(slideName(p.s)), say: p.s.say ? plain(p.s.say) : '', caption: p.step ? plain(p.s.clicks[p.step - 1].caption) : '', clickSay: p.step ? plain(p.s.clicks[p.step - 1].say ?? '') : '', notes: p.s.notes ?? '' })),
+}, null, '\t'));
 
 const report = [
 	`${deck.title}: ${totalSlides} slides, ${total} pages`,

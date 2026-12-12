@@ -314,19 +314,22 @@ export const LAYOUTS = {
 			html += `<div class="seq-party t-${tone}" style="left:${px(i)}px">${iconTile(p.icon ?? 'person', { tone, size: 44 })}<div><div class="t" data-t>${fmt(p.title)}</div>${p.sub ? `<div class="s" data-t>${fmt(p.sub)}</div>` : ''}</div></div>`;
 			svg += `<line x1="${px(i)}" y1="90" x2="${px(i)}" y2="${h}" stroke="var(--line-strong)" stroke-width="2" stroke-dasharray="6 8"/>`;
 		});
+		// Every element of a step carries data-group (its step number), so clicks can reveal one message at a time.
 		for (const { st, line, i } of rows) {
 			const a = px(st.from), b = px(st.to);
 			const dir = Math.sign(b - a) || 1;
 			const tone = st.tone ?? 'blue';
-			svg += `<path d="M ${a + dir * 8} ${line} L ${b - dir * 10} ${line}" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linecap="round"/>${arrowHead(b - dir * 10, line, a, line, 'var(--ink)', 2.5)}`;
-			html += `<span class="seq-n t-${tone}" data-t style="top:${line}px">${i + 1}</span>`;
-			html += `<div class="seq-msg${st.mono ? ' mono' : ''}" data-t style="left:${(a + b) / 2}px;top:${line - 42}px">${st.mono ? esc(st.text) : fmt(st.text)}</div>`;
+			const lineTone = st.lineTone ? `var(--${st.lineTone})` : 'var(--ink)';
+			let g = `<path class="seq-line" d="M ${a + dir * 8} ${line} L ${b - dir * 10} ${line}" stroke="${lineTone}" stroke-width="2.5" fill="none" stroke-linecap="round"/>${arrowHead(b - dir * 10, line, a, line, lineTone, 2.5)}`;
+			html += `<span class="seq-n t-${tone}" data-t data-group="${i}" style="top:${line}px">${i + 1}</span>`;
+			html += `<div class="seq-msg${st.mono ? ' mono' : ''}" data-t data-group="${i}" style="left:${(a + b) / 2}px;top:${line - 42}px">${st.mono ? esc(st.text) : fmt(st.text)}</div>`;
 			if (st.reply) {
 				const ry = line + 40;
 				const rt = st.replyTone ?? 'green';
-				svg += `<path d="M ${b - dir * 8} ${ry} L ${a + dir * 10} ${ry}" stroke="var(--${rt})" stroke-width="2.5" fill="none" stroke-dasharray="7 7" stroke-linecap="round"/>${arrowHead(a + dir * 10, ry, b, ry, `var(--${rt})`, 2.5)}`;
-				html += `<div class="seq-reply t-${rt}" data-t style="left:${(a + b) / 2}px;top:${ry + 8}px">${fmt(st.reply)}</div>`;
+				g += `<path class="seq-line" d="M ${b - dir * 8} ${ry} L ${a + dir * 10} ${ry}" stroke="var(--${rt})" stroke-width="2.5" fill="none" stroke-dasharray="7 7" stroke-linecap="round"/>${arrowHead(a + dir * 10, ry, b, ry, `var(--${rt})`, 2.5)}`;
+				html += `<div class="seq-reply t-${rt}" data-t data-group="${i}" style="left:${(a + b) / 2}px;top:${ry + 8}px">${fmt(st.reply)}</div>`;
 			}
+			svg += `<g data-group="${i}">${g}</g>`;
 		}
 		return heading(s) + body(`<div class="seq" style="height:${h}px"><svg width="${W}" height="${h}" style="position:absolute;left:0;top:0;overflow:visible">${svg}</svg>${html}</div>`);
 	},
